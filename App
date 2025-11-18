@@ -1,0 +1,142 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+// Structure for a To-Do task
+typedef struct Task {
+    int id;
+    char description[100];
+    struct Task *next;
+} Task;
+
+Task *head = NULL; // Head of the linked list
+int next_id = 1;   // For unique task IDs
+
+// Function to add a new task
+void addTask() {
+    Task *newTask = (Task *)malloc(sizeof(Task));
+    if (newTask == NULL) {
+        printf("Memory allocation failed.\n");
+        return;
+    }
+
+    newTask->id = next_id++;
+    printf("Enter task description: ");
+    getchar(); // Consume the newline character left by previous input
+    fgets(newTask->description, sizeof(newTask->description), stdin);
+    newTask->description[strcspn(newTask->description, "\n")] = 0; // Remove trailing newline
+
+    newTask->next = NULL;
+
+    if (head == NULL) {
+        head = newTask;
+    } else {
+        Task *current = head;
+        while (current->next != NULL) {
+            current = current->next;
+        }
+        current->next = newTask;
+    }
+    printf("Task added successfully! (ID: %d)\n", newTask->id);
+}
+
+// Function to view all tasks
+void viewTasks() {
+    if (head == NULL) {
+        printf("No tasks in the list.\n");
+        return;
+    }
+
+    printf("\n--- To-Do List ---\n");
+    Task *current = head;
+    while (current != NULL) {
+        printf("ID: %d, Description: %s\n", current->id, current->description);
+        current = current->next;
+    }
+    printf("-------------------\n");
+}
+
+// Function to delete a task by ID
+void deleteTask() {
+    if (head == NULL) {
+        printf("No tasks to delete.\n");
+        return;
+    }
+
+    int idToDelete;
+    printf("Enter the ID of the task to delete: ");
+    scanf("%d", &idToDelete);
+
+    Task *current = head;
+    Task *prev = NULL;
+
+    // If head needs to be deleted
+    if (current != NULL && current->id == idToDelete) {
+        head = current->next;
+        free(current);
+        printf("Task ID %d deleted successfully.\n", idToDelete);
+        return;
+    }
+
+    // Search for the task to be deleted
+    while (current != NULL && current->id != idToDelete) {
+        prev = current;
+        current = current->next;
+    }
+
+    // If task was not found
+    if (current == NULL) {
+        printf("Task with ID %d not found.\n", idToDelete);
+        return;
+    }
+
+    // Unlink the node from the linked list
+    prev->next = current->next;
+    free(current);
+    printf("Task ID %d deleted successfully.\n", idToDelete);
+}
+
+// Function to free all allocated memory before exiting
+void cleanup() {
+    Task *current = head;
+    while (current != NULL) {
+        Task *temp = current;
+        current = current->next;
+        free(temp);
+    }
+    head = NULL;
+}
+
+int main() {
+    int choice;
+
+    do {
+        printf("\n--- To-Do List Menu ---\n");
+        printf("1. Add Task\n");
+        printf("2. View Tasks\n");
+        printf("3. Delete Task\n");
+        printf("4. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                addTask();
+                break;
+            case 2:
+                viewTasks();
+                break;
+            case 3:
+                deleteTask();
+                break;
+            case 4:
+                cleanup(); // Free memory before exiting
+                printf("Exiting To-Do List application.\n");
+                break;
+            default:
+                printf("Invalid choice. Please try again.\n");
+        }
+    } while (choice != 4);
+
+    return 0;
+}
